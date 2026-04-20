@@ -1,6 +1,6 @@
 from src.manager import Manager
 from src.models import Parameters
-
+import sys
 
 def print_section_header(title: str):
     """Print a formatted section header"""
@@ -61,6 +61,46 @@ def display_tenants(manager):
             for transfer in tenant_transfers:
                 month_year = f"{transfer.settlement_month}/{transfer.settlement_year}" if transfer.settlement_month and transfer.settlement_year else "N/A"
                 print(f"      • {format_currency(transfer.amount_pln):>15}  Date: {transfer.date}  Period: {month_year}")
+
+
+def naglowek_duzy(tekst):
+    print(f"\n{'=' * 70}")
+    print(f" {tekst}")
+    print(f"{'=' * 70}")
+
+def naglowek_maly(tekst):
+    print(f"\n {tekst}")
+    print(f" {'-' * 40}")
+
+def kasa_format(kwota):
+    return f"{kwota:,.2f} PLN"
+
+def main():
+    if len(sys.argv) < 4:
+        print("Uzycie: python main.py <klucz_mieszkania> <rok> <miesiac>")
+        return
+    klucz = sys.argv[1]
+    rok = int(sys.argv[2])
+    msc = int(sys.argv[3])
+    m = Manager(Parameters())
+
+    dane = m.get_apartment_settlement(klucz, rok, msc)
+    
+    naglowek_duzy(f"ROZLICZENIE: {klucz}")
+    
+    naglowek_maly("Podsumowanie okresu")
+    print(f" Rok:           {rok}")
+    print(f" Miesiac:        {msc}")
+    print(f" Laczny koszt:   {kasa_format(dane.total_due_pln)}")
+
+    naglowek_maly("Podzial na lokatorow")
+    if not dane.tenant_settlements:
+        print(" Brak lokatorow do wyswietlenia.")
+    else:
+        for t in dane.tenant_settlements:
+            print(f" • {t.tenant:<25} {kasa_format(t.total_due_pln):>15}")
+
+    print("\n")
 
 
 if __name__ == '__main__':
